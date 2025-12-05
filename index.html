@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>五月天人生指引擲筊機</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --mayday-blue: #1E40AF; /* Dark Blue */
+            --mayday-red: #DC2626; /* Deep Red */
+            --mayday-dark: #1F2937;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 1rem; /* 手機版邊距 */
+        }
+        .container {
+            width: 100%;
+            max-width: 420px; 
+            margin-top: 1rem; /* 手機版頂部間距稍微縮小 */
+        }
+        
+        /* 按鈕樣式 - 響應式調整 */
+        .mayday-btn {
+            background-image: linear-gradient(to right, var(--mayday-red) 0%, #F97316 51%, var(--mayday-red) 100%);
+            /* 手機版 Padding */
+            padding: 16px 20px; 
+            text-align: center;
+            text-transform: uppercase;
+            transition: 0.5s;
+            background-size: 200% auto;
+            color: white;
+            box-shadow: 0 4px 10px 0 rgba(220, 38, 38, 0.75);
+            border-radius: 9999px;
+            width: 100%;
+            /* 手機版字體 */
+            font-size: 1.5rem; 
+            font-weight: 800;
+            cursor: pointer;
+            /* 防止手機點擊時的藍色背景閃爍 */
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* 電腦版/平板版 (大於 640px) 放大 */
+        @media (min-width: 640px) {
+            .mayday-btn {
+                padding: 24px 60px;
+                font-size: 2.2rem;
+                box-shadow: 0 6px 15px 0 rgba(220, 38, 38, 0.75);
+            }
+        }
+
+        .mayday-btn:hover {
+            background-position: right center;
+            box-shadow: 0 6px 20px 0 rgba(220, 38, 38, 0.8);
+            transform: translateY(-2px);
+        }
+        .mayday-btn:active {
+            transform: translateY(1px);
+        }
+        .mayday-btn:disabled {
+            background-image: none;
+            background-color: #9CA3AF;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* 結果卡片動畫 */
+        .result-card {
+            opacity: 0;
+            transform: scale(0.95);
+            animation: fadeInScale 0.6s ease-out forwards;
+        }
+        @keyframes fadeInScale {
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* --- 筊杯圖片樣式 --- */
+        .jiaobei-area {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 200px; /* 增加高度以容納放大的圖片 */
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+        /* 電腦版高度 */
+        @media (min-width: 640px) {
+            .jiaobei-area {
+                height: 240px; /* 增加高度 */
+                margin-bottom: 2rem;
+            }
+        }
+
+        /* 移除原有的 CSS 繪圖樣式，改為圖片樣式 */
+        .jiaobei-block { display: none; } /* 隱藏舊的 div 元素 */
+
+        .jiaobei-img {
+            width: 170px; /* 放大兩倍 (原 85px) */
+            height: auto;
+            position: absolute;
+            transition: transform 0.8s ease-out;
+            filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.7)); 
+        }
+        @media (min-width: 640px) {
+            .jiaobei-img {
+                width: 200px; /* 放大兩倍 (原 100px) */
+                filter: drop-shadow(0 5px 15px rgba(0, 0, 0, 0.7));
+            }
+        }
+
+        /* 初始定位和旋轉 */
+        #block-1-img {
+            left: 50%;
+            /* 調整間距，避免重疊 */
+            transform: translate(calc(-100% - 10px), 0) rotateZ(-15deg); 
+        }
+        #block-2-img {
+            left: 50%;
+            transform: translate(10px, 0) rotateZ(15deg);
+        }
+
+        /* 筊杯旋轉動畫 */
+        .jiaobei-img.spinning {
+            animation: spinThrow 0.8s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+
+        @keyframes spinThrow {
+            0% { transform: translateY(0px) rotateZ(0deg) scale(1); opacity: 1; }
+            50% { transform: translateY(-80px) rotateZ(360deg) scale(1.1); opacity: 0.8; }
+            100% { transform: translateY(0px) rotateZ(720deg) scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container bg-white shadow-2xl rounded-2xl p-5 sm:p-8 border-t-8 border-red-600">
+    <header class="text-center mb-4 sm:mb-6">
+        <!-- 橫幅圖片：只保留 MAYDAY -->
+        <img id="userImage" 
+             src="https://placehold.co/400x150/DC2626/FFFFFF?text=MAYDAY" 
+             alt="MAYDAY主題橫幅" 
+             class="w-full sm:w-3/4 mx-auto mb-4 rounded-lg shadow-md object-cover"
+        >
+        
+        <!-- 標題文字 -->
+        <p class="text-3xl sm:text-5xl font-extrabold text-gray-700 mb-1 tracking-widest">
+            借問眾神明
+        </p>
+
+        <h1 class="text-3xl sm:text-5xl font-extrabold text-gray-900 mb-2">
+            <span class="text-red-600">擲筊</span>問蒼天
+        </h1>
+        <p class="text-base sm:text-2xl text-gray-600 font-medium">
+            <span class="font-bold text-mayday-blue">五月天</span> 人生指引
+        </p>
+    </header>
+
+    <!-- 筊杯顯示區 (已替換為 img 標籤) -->
+    <div id="jiaobei-area" class="jiaobei-area">
+        <img id="block-1-img" class="jiaobei-img" src="" alt="筊杯1">
+        <img id="block-2-img" class="jiaobei-img" src="" alt="筊杯2">
+    </div>
+    
+    <div class="flex justify-center mb-4 sm:mb-6">
+        <button id="divineButton" class="mayday-btn">
+            虔誠叩問，擲出指引！
+        </button>
+    </div>
+
+    <div id="resultContainer" class="min-h-[200px] flex items-center justify-center">
+        <p class="text-lg sm:text-xl text-center text-gray-400 italic p-4">
+            請點擊上方按鈕，向蒼天求取一首五月天的歌作為人生指南。
+        </p>
+    </div>
+</div>
+
+<script>
+    // --- 圖片設定區：已更新為您的圖片 URL ---
+    
+    // 1. 陽面 / 平面 / 聖筊面 (Face Up) 的圖片網址
+    const IMG_FACE_UP = "https://i.meee.com.tw/PRnXUcj.png"; 
+    
+    // 2. 陰面 / 凸面 / 蓋筊面 (Face Down) 的圖片網址
+    const IMG_FACE_DOWN = "https://i.meee.com.tw/PcKCV0G.png"; 
+    // ----------------------------------------------------
+
+    // --- Song Data ---
+    const songs = [
+        // 歌曲資料 (內容保持不變)
+        { title: "倔強", spirit: "堅持自我，永不投降。", guidance: "你的夢想不需要別人允許，緊握倔強，實現偉大。" },
+        { title: "志明與春嬌", spirit: "青春愛戀的無奈與短暫，回憶美好，但人生要繼續向前。", guidance: "往事如煙，學會溫柔地告別。放下過去的執著，迎接下一個轉角的美好。" },
+        { title: "人生海海", spirit: "笑看起落，豁達前行。", guidance: "把所有煩惱都交給大海。不須太過憂慮，只要繼續向前走，總會有路走。" },
+        { title: "突然好想你", spirit: "所有的想念，都是愛過的證明。珍惜當下相聚的時光。", guidance: "別等到失去才懷念，對心中重要的人，現在就撥通電話，說出你的愛與想念。" },
+        { title: "乾杯", spirit: "珍惜當下，擁抱回憶。", guidance: "敬我們美好的曾經，帶著笑與淚，繼續下一段旅程。為逝去的時光乾杯！" },
+        { title: "離開地球表面", spirit: "打破常規，釋放熱情。生活需要跳脫，讓夢想帶你飛。", guidance: "甩開地心引力，讓你的熱血帶你飛。別被框架綁住，盡情享受生命中狂野的時刻。" },
+        { title: "知足", spirit: "心靈富足，簡單快樂。", guidance: "不完美才叫人生。學會對你所擁有的一切感到滿足，知足的微笑，是最好的禮物。" },
+        { title: "天使", spirit: "你是天使，也是我的一切。溫柔地給予，成為他人的力量。", guidance: "用最溫柔的姿態去守護你愛的人。你的善良與存在，本身就是一種偉大的力量。" },
+        { title: "噢買尬", spirit: "擁抱生命中的所有意外與驚喜。放鬆心情，隨遇而安。", guidance: "別把生活過得太嚴肅！大聲說出『Oh My God』，迎接下一個有趣又意想不到的轉折。" },
+        { title: "我不願讓你一個人", spirit: "承擔責任，溫柔陪伴。愛是永恆的守護，是義無反顧的同在。", guidance: "成為那個願意為愛的人擋風遮雨的依靠。無論世界如何，你永遠不會孤單。" },
+        { title: "後青春期的詩", spirit: "告別徬徨，擁抱成長。青春的詩篇，由你續寫。", guidance: "青春不是歲數，是心境。勇敢地寫下後青春期的詩，讓今天的你，成為最好的自己。" },
+        { title: "將軍", spirit: "面對挑戰，永不退縮。每個人都是自己的將軍，帶領自己衝鋒陷陣。", guidance: "別把輸贏看得太重，帶著無畏的勇氣去戰鬥，輸了也沒關係，重新再來。" },
+        { title: "戀愛ING", spirit: "保持熱情，享受過程。愛是生活最好的燃料，永遠保持在線狀態。", guidance: "無論是對人或事，保持像戀愛ING一樣的熱情與期待，你會發現生活充滿電力。" },
+        { title: "你不是真正的快樂", spirit: "面對內心，尋求真實。真實的感受比假裝堅強更重要。", guidance: "卸下你對世界的偽裝。勇敢地面對心中的傷口，真正的快樂從誠實面對自己開始。" },
+        { title: "最重要的小事", spirit: "重視細節，回歸純粹。幸福藏在日常的微小片刻。", guidance: "生命中最重要的往往不是大事，而是那些細微卻充滿愛與溫暖的日常小事。" },
+        { title: "盛夏光年", spirit: "燃燒自己，不留遺憾。追逐光芒，無所畏懼。", guidance: "不顧一切地追逐你內心的光芒，把生命的熱情燃燒到最亮的那一刻，不要害怕改變。" },
+        { title: "如煙", spirit: "時光流逝，學會放下。珍惜當下，活出精彩。", guidance: "人生如煙，轉瞬即逝。把握當下，讓每一分每一秒都活出你想要的精彩與意義。" },
+        { title: "私奔到月球", spirit: "浪漫至上，勇敢追愛。為愛出走，不計後果。", guidance: "有時候，瘋狂一點，放下一切去追逐心中的浪漫和愛戀，才是最勇敢的決定。" },
+        { title: "瘋狂世界", spirit: "保持清醒，追求自我。在混亂中找到方向。", guidance: "世界的混亂與瘋狂不會停止。你只需要找到內心的平靜，並用自己的方式去愛、去生活。" },
+        { title: "擁抱", spirit: "溫柔以待，接納不同。愛的力量能化解一切隔閡。", guidance: "用最溫柔的擁抱，接納自己的一切，也接納世界的不完美和差異。" },
+        { title: "恆星的恆心", spirit: "長期投入，耐心等待。成功需要持續的熱忱和永恆的信念。", guidance: "像恆星一樣，保持穩定的輸出和永恆的信念，在寂寞中等待，成功就在不遠處。" },
+        { title: "星空", spirit: "仰望希望，不忘初心。即使身處黑暗，也要相信光。", guidance: "當你感到迷失時，抬頭看看。星空再遙遠，也有指引的力量，你的夢想一直在那。" },
+        { title: "傷心的人別聽慢歌", spirit: "振作精神，重新開始。用快歌療傷，用熱血重啟。", guidance: "停止自憐，別再聽慢歌。用最快的節奏把悲傷甩掉，用熱血重啟你的生活。" },
+        { title: "頑固", spirit: "即使世界改變，也要守住最初的自己。對夢想的執著，不因年齡而消逝。", guidance: "不要讓任何人奪走你的赤子之心，用你的『頑固』證明生命的價值，繼續飛行。" },
+        { title: "生存以上 生活以下", spirit: "追求品質，活出意義。不要只為生存而活，要為熱愛而活。", guidance: "審視你的生活，不要讓自己陷入麻木的循環。努力向上，活出更高的價值和意義。" },
+        { title: "步步", spirit: "積沙成塔，每一步都算數。不疾不徐，穩健前行。", guidance: "你走過的每一步路，都將成為你的風景。不急於一時，踏實前行，終將到達終點。" },
+        { title: "九號球", spirit: "瞄準目標，精準出擊。把握機會，全力以赴。", guidance: "機會總是留給準備好的人，鎖定你的目標，像九號球一樣，一擊必中，不留遺憾。" },
+        { title: "約翰藍儂", spirit: "發揮影響力，改變世界。即使微小，也要發光。", guidance: "不要害怕做夢，用你的行動和聲音，成為改變這個世界的一份微小但堅定的力量。" },
+        { title: "三個傻瓜", spirit: "保持單純，享受簡單。最傻的，往往最幸福。", guidance: "別讓世界的複雜影響你，保持一顆赤子之心，簡單的快樂往往最長久、最真實。" },
+        { title: "香水", spirit: "誘惑與選擇，保持清醒。勿為表象迷惑，看穿假象。", guidance: "在光鮮亮麗的誘惑面前，要能保持清醒的判斷，選擇對你真正有益、不虛假的路。" },
+        { title: "T1213121", spirit: "回到初衷，簡單就好。用最純粹的熱愛，面對一切。", guidance: "當感覺混亂時，放下複雜，回到最簡單的熱愛。用一把吉他，找回最初的感動。" },
+        { title: "寵上天", spirit: "無私奉獻，體驗愛的美好。愛是一種全心全意的給予與承諾。", guidance: "對你所愛的人事物，付出你的全部溫柔。學會愛，享受被愛與愛人的幸福。" },
+        { title: "摩托車日記", spirit: "勇敢出走，探索未知。遠方有你未見過的風景。", guidance: "不要害怕離開舒適圈，去遠方走一走。在旅途中，你會重新認識世界和自己。" },
+        { title: "出頭天", spirit: "努力耕耘，等待時機。黑暗之後，必有光明。", guidance: "現在的辛苦都是為了未來更好的自己。堅持下去，總有烏雲散去、出頭天的那一天。" },
+        { title: "倉頡", spirit: "愛情的複雜，文字無法完全表達。學會用心去感受。", guidance: "有些深刻的情感，語言無法捕捉。不要執著於表達，學會用行動和心去感受與溝通。" },
+        { title: "將軍令", spirit: "不要活在他人的框架裡，尋找自己的DNA。做你自己，而非別人的複製貼上。", guidance: "世人給你的標籤不重要，重要的是你如何定義自己。鼓起勇氣，走出自己的路。" },
+        { title: "夜訪吸血鬼", spirit: "直面恐懼，掙脫束縛。打破命運的枷鎖，迎接永恆的愛。", guidance: "勇敢地揭開藏在黑暗中的秘密，掙脫那些限制你成長的心理束縛，無所畏懼。" },
+        { title: "透露", spirit: "內心的愛意無法隱藏。坦誠面對，勇敢表達。", guidance: "不要壓抑你的真實感受，勇敢地向世界透露出最真實的自己，愛就大聲說。" },
+        { title: "OK啦", spirit: "放鬆心情，接受不完美。跌倒了就再站起來，一切都會好起來的。", guidance: "不必事事要求完美，遇到困難時放輕鬆。失敗了也沒關係，對自己說一聲：OK啦！" },
+        { title: "聽不到", spirit: "單戀的掙扎與寂寞，但仍要勇敢追逐。不要讓雜音蓋過內心的聲音。", guidance: "即使你的努力暫時被忽略，也要堅持傳達你的聲音。當你真心渴望，全世界都會聽見。" },
+        { title: "垃圾車", spirit: "清理情緒，重新出發。把負面能量丟掉，找一個能依靠的朋友。", guidance: "人生需要定期清理，把那些不開心的、多餘的雜念都丟給垃圾車，然後找個朋友傾訴。" },
+        { title: "牙關", spirit: "咬緊牙關，突破難關。堅持一下，曙光就在眼前。", guidance: "當你感到快要撐不下去的時候，再多堅持一會兒。咬緊牙關，突破眼前的難關。" },
+        { title: "永遠的永遠", spirit: "對愛與夢想的承諾，即使面對時間的考驗，也要堅持最初的美好。", guidance: "承諾不是空話，是用一輩子的時間去實踐。堅定你的目標，讓你的愛與夢想成為永恆。" },
+        { title: "為愛而生", spirit: "愛是人類存在的本能與意義，為愛付出，為愛戰鬥。", guidance: "不要吝嗇付出愛與熱情，因為你就是為此而生。去愛，去感受，去活出生命的溫度。" },
+        { title: "超人", spirit: "平凡人也能擁有超人的力量，你不需要披風，只需要一顆善良的心。", guidance: "不要低估自己的潛能，你比自己想像的更強大。在你需要時，勇敢地成為你自己的超人。" },
+        { title: "黑暗騎士", spirit: "成為正義，對抗黑暗。即使孤單，也要守護光明。", guidance: "面對社會的不公與黑暗，你必須成為那個堅強的騎士，守護你所珍惜的道德與信念。" },
+        { title: "最好的一天", spirit: "活在當下，創造奇蹟。每一天都是新的開始，讓今天勝過昨天。", guidance: "不要等待未來，最好的時機就是今天。把握時間，讓今天成為你人生中最好的一天。" },
+        { title: "軋車", spirit: "速度與激情，不留餘地。燃燒生命，放手一搏，享受青春的狂野。", guidance: "像騎摩托車一樣，給予生命全部的熱情與速度，不要讓自己後悔，盡情揮灑青春的汗水。" },
+        { title: "派對動物", spirit: "享受生活，與人連結。快樂是會傳染的，放下包袱，一起狂歡。", guidance: "走出去，與朋友分享你的快樂，用熱情感染周遭的人，成為那個讓大家快樂的派對動物！" },
+        { title: "好好 (想把你寫成一首歌)", spirit: "感謝曾經的相遇與美好，即使分開，也希望對方能好好過。溫柔地告別與祝福。", guidance: "學會溫柔地對待過去的自己與他人。無論結果如何，願你我都能好好地生活下去，是最大的祝福。" },
+        { title: "盛夏的午後", spirit: "懷舊與成長，回憶是前進的動力。珍惜那些無憂無慮的時光。", guidance: "回望過去，汲取力量。那些盛夏的午後記憶，是你面對未來挑戰最好的盔甲。" },
+        { title: "少年他的奇幻漂流", spirit: "在人生的奇幻漂流中，尋找真正的方向與意義。迷惘是成長的一部分。", guidance: "當你感到孤單與迷惘時，請相信你不是唯一。這趟奇幻漂流，終將帶你找到屬於你的彼岸。" },
+        { title: "後來的我們", spirit: "愛情的錯過與遺憾，提醒我們要學會珍惜眼前人。", guidance: "請不要將最好的自己留給後來，把握當下與眼前人創造美好。有些路，錯過了就真的散了。" },
+        { title: "任意門", spirit: "回到初衷，感謝一路上的支持。所有的挫折，都是回到原點的養分。", guidance: "你的故鄉與初心，永遠是你最強大的後盾。帶著最初的熱情，重新打開你的『任意門』。" },
+        { title: "瘋狂世界", spirit: "打破常規，擁抱瘋狂。在規則的世界裡，活出自己的不羈。", guidance: "世界需要一點點瘋狂。不要害怕展現你與眾不同的一面，讓你的狂熱帶你超越平凡。" }
+    ];
+
+    const divinationResults = [
+        { type: "聖筊", emoji: "👍", color: "text-green-600", meaning: "天地贊同，此路可行。請帶著信心與決心，繼續前行。", chance: 0.5 },
+        { type: "笑筊", emoji: "😊", color: "text-yellow-600", meaning: "神明一笑，答案未明。建議心平氣和，重新審視所求。", chance: 0.25 },
+        { type: "蓋筊", emoji: "😭", color: "text-red-600", meaning: "指示有異，請仔細思量。建議反思初衷，調整方法。", chance: 0.25 }
+    ];
+
+    const divineButton = document.getElementById('divineButton');
+    const resultContainer = document.getElementById('resultContainer');
+    
+    // 取得 IMG 元素 (已修改為 IMG 標籤的 ID)
+    const block1Img = document.getElementById('block-1-img');
+    const block2Img = document.getElementById('block-2-img');
+
+
+    // 根據權重隨機取得結果類型
+    function getWeightedRandomDivination() {
+        let rand = Math.random();
+        let cumulativeChance = 0;
+
+        for (const result of divinationResults) {
+            cumulativeChance += result.chance;
+            if (rand < cumulativeChance) {
+                return result;
+            }
+        }
+        return divinationResults[0];
+    }
+
+    // 設置筊杯視覺效果 (使用圖片 URL)
+    function setJiaobeiVisual(resultType) {
+        // 清除動畫 class
+        block1Img.classList.remove('spinning');
+        block2Img.classList.remove('spinning');
+
+        // 設置圖片來源
+        if (resultType === "聖筊") {
+            // 一正一反 (一淺一深)
+            block1Img.src = IMG_FACE_UP; 
+            block2Img.src = IMG_FACE_DOWN;
+
+        } else if (resultType === "笑筊") {
+            // 兩正 (兩淺)
+            block1Img.src = IMG_FACE_UP;
+            block2Img.src = IMG_FACE_UP;
+
+        } else if (resultType === "蓋筊") {
+            // 兩反 (兩深)
+            block1Img.src = IMG_FACE_DOWN;
+            block2Img.src = IMG_FACE_DOWN;
+        }
+    }
+
+    // 顯示最終結果卡片
+    function displayResultCard(divResult, selectedSong) {
+        const resultHTML = `
+            <div class="result-card bg-gray-50 p-5 sm:p-8 rounded-2xl border-2 shadow-xl w-full">
+                <!-- 擲筊結果區 -->
+                <div class="text-center mb-4 sm:mb-8 border-b pb-4 sm:pb-6 border-gray-200">
+                    <h2 class="text-3xl sm:text-4xl font-bold ${divResult.color} mb-2">
+                        ${divResult.emoji} 叩問結果：${divResult.type}
+                    </h2>
+                    <p class="text-base sm:text-xl text-gray-700 italic">${divResult.meaning}</p>
+                </div>
+
+                <!-- 五月天指引區 -->
+                <div class="text-center mb-4 sm:mb-8">
+                    <p class="text-lg sm:text-2xl font-medium text-gray-800 mb-2 sm:mb-4">蒼天藉由五月天歌曲傳遞的指引：</p>
+                    <h3 class="text-3xl sm:text-6xl font-extrabold text-mayday-blue tracking-wide leading-tight">
+                        《${selectedSong.title}》
+                    </h3>
+                </div>
+
+                <!-- 歌曲核心精神 -->
+                <div class="bg-indigo-50 border-l-4 sm:border-l-8 border-mayday-blue p-4 sm:p-6 mb-4 sm:mb-8 rounded-lg shadow-md">
+                    <p class="font-semibold text-lg sm:text-2xl text-indigo-800 mb-1 sm:mb-2">核心精神：</p>
+                    <p class="text-base sm:text-xl text-indigo-700 leading-relaxed">${selectedSong.spirit}</p>
+                </div>
+
+                <!-- 您的專屬行動詩籤 -->
+                <div class="text-center pt-4 sm:pt-6 border-t border-gray-200">
+                    <p class="text-xl sm:text-2xl font-bold text-red-600 mb-2 sm:mb-3">
+                        🎯 行動詩籤：
+                    </p>
+                    <p class="text-xl sm:text-3xl font-extrabold text-gray-800 leading-snug">
+                        「${selectedSong.guidance}」
+                    </p>
+                </div>
+            </div>
+        `;
+
+        resultContainer.innerHTML = resultHTML;
+    }
+
+    // --- Main Divination Logic Refactored ---
+    divineButton.addEventListener('click', () => {
+        // 1. 禁用按鈕並清空結果區
+        divineButton.disabled = true;
+        divineButton.innerHTML = '正在擲筊...';
+        resultContainer.innerHTML = '';
+        
+        // 2. 隨機選歌和結果類型
+        const divResult = getWeightedRandomDivination();
+        const randomIndex = Math.floor(Math.random() * songs.length);
+        const selectedSong = songs[randomIndex];
+        
+        // 3. 啟動筊杯動畫 (對 IMG 元素)
+        block1Img.classList.add('spinning');
+        block2Img.classList.add('spinning');
+
+        // 4. 延遲後，顯示筊杯靜態結果 (0.8s for animation)
+        setTimeout(() => {
+            setJiaobeiVisual(divResult.type);
+        }, 800);
+
+        // 5. 延遲後，顯示文字結果卡片 (1.2s for result card reveal)
+        setTimeout(() => {
+            displayResultCard(divResult, selectedSong);
+            
+            // 啟用按鈕
+            divineButton.disabled = false;
+            divineButton.innerHTML = '再叩問一次 (Encore!)';
+        }, 1200);
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+        // 初始設定：在 DOMContentLoaded 中取得 IMG 元素並初始化
+        const block1Img = document.getElementById('block-1-img');
+        const block2Img = document.getElementById('block-2-img');
+
+        // 確保元素存在後再呼叫 setJiaobeiVisual
+        if (block1Img && block2Img) {
+            // 初始化為蓋筊 (背面/陰面)
+            setJiaobeiVisual("蓋筊");
+        }
+    });
+</script>
+
+</body>
+</html>
